@@ -1,0 +1,470 @@
+[
+  {
+    "run_id": "run_001",
+    "tag": "final",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.03967445910643713
+      ],
+      "recall": [
+        0.13133384246593016
+      ],
+      "ndcg": [
+        0.10883035756653427
+      ],
+      "f1": [
+        0.060939721806438515
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-11 20:05:37",
+    "file": "run_001_lgn-gowalla-3-64_final_20261211_200537.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_001_lgn-gowalla-3-64_final_20261211_200537.pt"
+  },
+  {
+    "run_id": "run_001",
+    "tag": "best",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.03967445910643713
+      ],
+      "recall": [
+        0.13133384246593016
+      ],
+      "ndcg": [
+        0.10883035756653427
+      ],
+      "f1": [
+        0.060939721806438515
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-11 20:05:37",
+    "file": "run_001_lgn-gowalla-3-64_best_20261211_200537.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_001_lgn-gowalla-3-64_best_20261211_200537.pt"
+  },
+  {
+    "run_id": "run_002",
+    "tag": "final",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.011829632021884924
+      ],
+      "recall": [
+        0.02776613019491001
+      ],
+      "ndcg": [
+        0.021603707292486618
+      ],
+      "f1": [
+        0.01659082106206873
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-11 21:52:11",
+    "file": "run_002_lgn-amazon-book-3-64_final_20261211_215211.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_002_lgn-amazon-book-3-64_final_20261211_215211.pt"
+  },
+  {
+    "run_id": "run_002",
+    "tag": "best",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.011829632021884924
+      ],
+      "recall": [
+        0.02776613019491001
+      ],
+      "ndcg": [
+        0.021603707292486618
+      ],
+      "f1": [
+        0.01659082106206873
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-11 21:52:11",
+    "file": "run_002_lgn-amazon-book-3-64_best_20261211_215211.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_002_lgn-amazon-book-3-64_best_20261211_215211.pt"
+  },
+  {
+    "run_id": "run_003",
+    "tag": "final",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.044145622613704846
+      ],
+      "recall": [
+        0.14645330775344806
+      ],
+      "ndcg": [
+        0.12215283273982533
+      ],
+      "f1": [
+        0.06784164467406363
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-12 17:56:10",
+    "file": "run_003_lgn-gowalla-3-64_final_20261212_175610.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_003_lgn-gowalla-3-64_final_20261212_175610.pt"
+  },
+  {
+    "run_id": "run_003",
+    "tag": "best",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.044145622613704846
+      ],
+      "recall": [
+        0.14645330775344806
+      ],
+      "ndcg": [
+        0.12215283273982533
+      ],
+      "f1": [
+        0.06784164467406363
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-12 17:56:10",
+    "file": "run_003_lgn-gowalla-3-64_best_20261212_175610.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_003_lgn-gowalla-3-64_best_20261212_175610.pt"
+  },
+  {
+    "run_id": "run_004",
+    "tag": "final",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.013345618267824228
+      ],
+      "recall": [
+        0.03202143629771889
+      ],
+      "ndcg": [
+        0.024725100577993
+      ],
+      "f1": [
+        0.018839480292881166
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-12 19:37:02",
+    "file": "run_004_lgn-amazon-book-3-64_final_20261212_193702.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_004_lgn-amazon-book-3-64_final_20261212_193702.pt"
+  },
+  {
+    "run_id": "run_004",
+    "tag": "best",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 20,
+    "metrics": {
+      "precision": [
+        0.013345618267824228
+      ],
+      "recall": [
+        0.03202143629771889
+      ],
+      "ndcg": [
+        0.024725100577993
+      ],
+      "f1": [
+        0.018839480292881166
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 20,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-12 19:37:02",
+    "file": "run_004_lgn-amazon-book-3-64_best_20261212_193702.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_004_lgn-amazon-book-3-64_best_20261212_193702.pt"
+  },
+  {
+    "run_id": "run_005",
+    "tag": "final",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 1,
+    "metrics": {
+      "precision": [
+        0.04409036104226671
+      ],
+      "recall": [
+        0.146487404622163
+      ],
+      "ndcg": [
+        0.12191245536575242
+      ],
+      "f1": [
+        0.06778002182382867
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 1,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-13 08:54:42",
+    "file": "run_005_lgn-gowalla-3-64_final_20261213_085442.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_005_lgn-gowalla-3-64_final_20261213_085442.pt"
+  },
+  {
+    "run_id": "run_005",
+    "tag": "best",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 1,
+    "metrics": {
+      "precision": [
+        0.04409036104226671
+      ],
+      "recall": [
+        0.146487404622163
+      ],
+      "ndcg": [
+        0.12191245536575242
+      ],
+      "f1": [
+        0.06778002182382867
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 1,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-13 08:54:42",
+    "file": "run_005_lgn-gowalla-3-64_best_20261213_085442.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_005_lgn-gowalla-3-64_best_20261213_085442.pt"
+  },
+  {
+    "run_id": "run_006",
+    "tag": "final",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 1,
+    "metrics": {
+      "precision": [
+        0.013405459830163939
+      ],
+      "recall": [
+        0.03219117811531267
+      ],
+      "ndcg": [
+        0.02486362722060209
+      ],
+      "f1": [
+        0.018928480894863303
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 1,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-13 09:00:19",
+    "file": "run_006_lgn-amazon-book-3-64_final_20261213_090019.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_006_lgn-amazon-book-3-64_final_20261213_090019.pt"
+  },
+  {
+    "run_id": "run_006",
+    "tag": "best",
+    "dataset": "amazon-book",
+    "n_users": 52643,
+    "m_items": 91599,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 1,
+    "metrics": {
+      "precision": [
+        0.013405459830163939
+      ],
+      "recall": [
+        0.03219117811531267
+      ],
+      "ndcg": [
+        0.02486362722060209
+      ],
+      "f1": [
+        0.018928480894863303
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 1,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-13 09:00:19",
+    "file": "run_006_lgn-amazon-book-3-64_best_20261213_090019.pt",
+    "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_006_lgn-amazon-book-3-64_best_20261213_090019.pt"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "run_id": "run_006",
+  "dataset": "amazon-book",
+  "n_users": 52643,
+  "m_items": 91599,
+  "topks": [
+    20
+  ],
+  "train_epochs": [
+    1
+  ],
+  "bpr_loss": [
+    0.036446023054952675
+  ],
+  "eval_epochs": [
+    1
+  ],
+  "recall": {
+    "20": [
+      0.03219117811531267
+    ]
+  },
+  "precision": {
+    "20": [
+      0.013405459830163939
+    ]
+  },
+  "ndcg": {
+    "20": [
+      0.02486362722060209
+    ]
+  },
+  "f1": {
+    "20": [
+      0.018928480894863303
+    ]
+  },
+  "embedding_files": {
+    "snapshots": [],
+    "best": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_006_lgn-amazon-book-3-64_best_20261213_090019.pt",
+    "final": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_006_lgn-amazon-book-3-64_final_20261213_090019.pt"
+  }
+}

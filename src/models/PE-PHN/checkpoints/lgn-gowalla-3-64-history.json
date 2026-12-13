@@ -1,0 +1,43 @@
+{
+  "run_id": "run_005",
+  "dataset": "gowalla",
+  "n_users": 29858,
+  "m_items": 40981,
+  "topks": [
+    20
+  ],
+  "train_epochs": [
+    1
+  ],
+  "bpr_loss": [
+    0.030742051705454635
+  ],
+  "eval_epochs": [
+    1
+  ],
+  "recall": {
+    "20": [
+      0.146487404622163
+    ]
+  },
+  "precision": {
+    "20": [
+      0.04409036104226671
+    ]
+  },
+  "ndcg": {
+    "20": [
+      0.12191245536575242
+    ]
+  },
+  "f1": {
+    "20": [
+      0.06778002182382867
+    ]
+  },
+  "embedding_files": {
+    "snapshots": [],
+    "best": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_005_lgn-gowalla-3-64_best_20261213_085442.pt",
+    "final": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_005_lgn-gowalla-3-64_final_20261213_085442.pt"
+  }
+}

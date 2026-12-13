@@ -240,32 +240,34 @@ class Loader(BasicDataset):
 
         with open(train_file) as f:
             for l in f.readlines():
-                if len(l) > 0:
-                    l = l.strip('\n').split(' ')
-                    items = [int(i) for i in l[1:]]
-                    uid = int(l[0])
-                    trainUniqueUsers.append(uid)
-                    trainUser.extend([uid] * len(items))
-                    trainItem.extend(items)
-                    self.m_item = max(self.m_item, max(items))
+                parts = l.strip().split()
+                if len(parts) > 0:
+                    uid = int(parts[0])
                     self.n_user = max(self.n_user, uid)
-                    self.traindataSize += len(items)
+                    if len(parts) > 1:
+                        items = [int(i) for i in parts[1:]]
+                        trainUniqueUsers.append(uid)
+                        trainUser.extend([uid] * len(items))
+                        trainItem.extend(items)
+                        self.m_item = max(self.m_item, max(items))
+                        self.traindataSize += len(items)
         self.trainUniqueUsers = np.array(trainUniqueUsers)
         self.trainUser = np.array(trainUser)
         self.trainItem = np.array(trainItem)
 
         with open(test_file) as f:
             for l in f.readlines():
-                if len(l) > 0:
-                    l = l.strip('\n').split(' ')
-                    items = [int(i) for i in l[1:]]
-                    uid = int(l[0])
-                    testUniqueUsers.append(uid)
-                    testUser.extend([uid] * len(items))
-                    testItem.extend(items)
-                    self.m_item = max(self.m_item, max(items))
+                parts = l.strip().split()
+                if len(parts) > 0:
+                    uid = int(parts[0])
                     self.n_user = max(self.n_user, uid)
-                    self.testDataSize += len(items)
+                    if len(parts) > 1:
+                        items = [int(i) for i in parts[1:]]
+                        testUniqueUsers.append(uid)
+                        testUser.extend([uid] * len(items))
+                        testItem.extend(items)
+                        self.m_item = max(self.m_item, max(items))
+                        self.testDataSize += len(items)
         self.m_item += 1
         self.n_user += 1
         self.testUniqueUsers = np.array(testUniqueUsers)
@@ -339,19 +341,18 @@ class Loader(BasicDataset):
             except :
                 print("generating adjacency matrix")
                 s = time()
-                adj_mat = sp.dok_matrix((self.n_users + self.m_items, self.n_users + self.m_items), dtype=np.float32)
-                adj_mat = adj_mat.tolil()
-                R = self.UserItemNet.tolil()
-                adj_mat[:self.n_users, self.n_users:] = R
-                adj_mat[self.n_users:, :self.n_users] = R.T
-                adj_mat = adj_mat.todok()
+                R = self.UserItemNet.tocsr().astype(np.float32)
+                zero_u = sp.csr_matrix((self.n_users, self.n_users), dtype=np.float32)
+                zero_i = sp.csr_matrix((self.m_items, self.m_items), dtype=np.float32)
+                adj_mat = sp.bmat([[zero_u, R], [R.T, zero_i]], format='csr', dtype=np.float32)
                 # adj_mat = adj_mat + sp.eye(adj_mat.shape[0])
-                
-                rowsum = np.array(adj_mat.sum(axis=1))
-                d_inv = np.power(rowsum, -0.5).flatten()
-                d_inv[np.isinf(d_inv)] = 0.
+
+                rowsum = np.array(adj_mat.sum(axis=1)).flatten()
+                d_inv = np.zeros_like(rowsum, dtype=np.float32)
+                nonzero = rowsum > 0
+                d_inv[nonzero] = np.power(rowsum[nonzero], -0.5)
                 d_mat = sp.diags(d_inv)
-                
+
                 norm_adj = d_mat.dot(adj_mat)
                 norm_adj = norm_adj.dot(d_mat)
                 norm_adj = norm_adj.tocsr()
