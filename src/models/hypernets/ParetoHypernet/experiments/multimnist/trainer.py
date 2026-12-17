@@ -96,7 +96,7 @@ def train(
     # ----
     # Nets
     # ----
-    if model == "lenet":
+    if model == "lenet": #Huấn luyện LeNet Hypernetwork
         hnet: nn.Module = LeNetHyper([9, 5], ray_hidden_dim=hidden_dim)
         net: nn.Module = LeNetTarget([9, 5])
     else:
@@ -163,7 +163,7 @@ def train(
 
     val_results = dict()
     test_results = dict()
-
+ # Vòng lặp huấn luyện qua từng epoch
     for epoch in epoch_iter:
 
         for i, batch in enumerate(train_loader):
@@ -183,7 +183,7 @@ def train(
                 ).uniform_(0.0, 1.0)
                 ray = torch.tensor([alpha.item(), 1 - alpha.item()]).to(device)
 
-            weights = hnet(ray)
+            weights = hnet(ray) # Sinh trọng số từ preference vector khởi tạo
             logit1, logit2 = net(img, weights)
 
             l1 = loss1(logit1, ys[:, 0])

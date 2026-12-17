@@ -29,7 +29,7 @@ class LeNetHyper(nn.Module):
             "kernel_size is list with same dim as number of "
             "conv layers holding kernel size for each conv layer"
         )
-
+# Khởi tạo weights và bias bằng cách đưa qua MLP để tạo shared_features
         self.ray_mlp = nn.Sequential(
             nn.Linear(2, ray_hidden_dim),
             nn.ReLU(inplace=True),
@@ -37,7 +37,7 @@ class LeNetHyper(nn.Module):
             nn.ReLU(inplace=True),
             nn.Linear(ray_hidden_dim, ray_hidden_dim),
         )
-
+        
         self.conv_0_weights = nn.Linear(
             ray_hidden_dim, n_kernels * kernel_size[0] * kernel_size[0]
         )
