@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,tabularx,array,colortbl}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% =============================================================================
+% BẢNG MÀU & KIỂU DÁNG
+% =============================================================================
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{2C5282}
+\definecolor{darktext}{HTML}{1A202C}
+\definecolor{muted}{HTML}{4A5568}
+\definecolor{critred}{HTML}{9B2C2C}
+\definecolor{highorg}{HTML}{B75B10}
+\definecolor{medamb}{HTML}{975A16}
+\definecolor{solgrn}{HTML}{276749}
+
+\definecolor{zebrabg}{HTML}{F7FAFC}
+\definecolor{infobg}{HTML}{EBF8FF}
+\definecolor{infobr}{HTML}{2B6CB0}
+\definecolor{warnbg}{HTML}{FFFBEB}
+\definecolor{warnbr}{HTML}{D97706}
+\definecolor{solbg}{HTML}{F0FFF4}
+\definecolor{solbr}{HTML}{2F855A}
+\definecolor{formulabg}{HTML}{F1F5F9}
+\definecolor{kickerblue}{HTML}{90CDF4}
+\definecolor{subgray}{HTML}{E2E8F0}
+
+\color{darktext}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.15}
+\renewcommand{\arraystretch}{1.28}
+
+% Header / Footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\small\color{muted} Báo cáo Phản biện Kiến trúc PE-PHN \enspace|\enspace Trang \thepage}
+
+% Box styles
+\newtcolorbox{bannerbox}{
+    enhanced,
+    colback=navy,
+    colframe=navy,
+    boxrule=0pt,
+    arc=3pt,
+    left=14pt,
+    right=14pt,
+    top=14pt,
+    bottom=14pt
+}
+
+\newtcolorbox{calloutbox}[3]{
+    enhanced,
+    breakable,
+    colback=#1,
+    colframe=#1,
+    boxrule=0.4pt,
+    arc=2pt,
+    borderline west={3.5pt}{0pt}{#2},
+    left=11pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt,
+    title={\textbf{\color{#3}#2}},
+    attach title to upper={\par\vspace{3pt}},
+    coltitle=#3
+}
+
+\newtcolorbox{solbox}[1]{
+    enhanced,
+    breakable,
+    colback=solbg,
+    colframe=solbg,
+    boxrule=0.4pt,
+    arc=2pt,
+    borderline west={3.5pt}{0pt}{solbr},
+    left=11pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt,
+    before upper={\noindent\textbf{\color{solgrn}#1}\par\vspace{3pt}}
+}
+
+\newtcolorbox{infobox}[1]{
+    enhanced,
+    breakable,
+    colback=infobg,
+    colframe=infobg,
+    boxrule=0.4pt,
+    arc=2pt,
+    borderline west={3.5pt}{0pt}{infobr},
+    left=11pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt,
+    before upper={\noindent\textbf{\color{slate}#1}\par\vspace{3pt}}
+}
+
+\newtcolorbox{warnbox}[1]{
+    enhanced,
+    breakable,
+    colback=warnbg,
+    colframe=warnbg,
+    boxrule=0.4pt,
+    arc=2pt,
+    borderline west={3.5pt}{0pt}{warnbr},
+    left=11pt,
+    right=10pt,
+    top=8pt,
+    bottom=8pt,
+    before upper={\noindent\textbf{\color{medamb}#1}\par\vspace{3pt}}
+}
+
+\newtcolorbox{formulabox}{
+    enhanced,
+    colback=formulabg,
+    colframe=formulabg,
+    boxrule=0pt,
+    arc=2pt,
+    left=10pt,
+    right=10pt,
+    top=6pt,
+    bottom=6pt
+}
+
+% Custom section helpers
+\newcommand{\critiquesection}[3]{%
+    \vspace{10pt}
+    {\noindent\large\bfseries\color{#2}[#1] \color{navy}#3\par}
+    \vspace{-4pt}
+    {\color{navy}\rule{\linewidth}{1pt}}
+    \vspace{4pt}
+}
+
+\newcommand{\plainsection}[1]{%
+    \vspace{10pt}
+    {\noindent\large\bfseries\color{navy}#1\par}
+    \vspace{-4pt}
+    {\color{navy}\rule{\linewidth}{1pt}}
+    \vspace{4pt}
+}
+
+\newcommand{\subsec}[1]{%
+    \vspace{5pt}
+    {\noindent\normalsize\bfseries\color{slate}#1\par}
+    \vspace{2pt}
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% =============================================================================
+% HEADER BANNER
+% =============================================================================
+\begin{bannerbox}
+    {\small\bfseries\color{kickerblue} TÀI LIỆU PHẢN BIỆN CHUYÊN SÂU --- KIẾN TRÚC NGHIÊN CỨU\par}
+    \vspace{4pt}
+    {\Large\bfseries\color{white} ĐÁNH GIÁ LỖ HỔNG KIẾN TRÚC, TOÁN HỌC \& THỰC NGHIỆM\\
+    MÔ HÌNH PE-PHN (Parameter-Efficient Pareto Hypernetworks)\par}
+    \vspace{5pt}
+    {\normalsize\itshape\color{subgray} Áp dụng cho bài toán Gợi ý Đa bên liên quan (Accuracy vs.\ Diversity) trên LightGCN\par}
+\end{bannerbox}
+
+\vspace{6pt}
+
+\begin{tabularx}{\linewidth}{L{4.8cm} Y}
+    \rowcolor{navy}
+    \textbf{\color{white} Hạng mục} & \textbf{\color{white} Thông tin chi tiết} \\
+    \textbf{Tên đề tài phản biện} & PE-PHN: Parameter-Efficient Pareto Hypernetworks for Multi-Stakeholder Recommendations \\
+    \rowcolor{zebrabg}
+    \textbf{Tài liệu \& mã nguồn đối chiếu} & Bản thảo \texttt{PE\_PHN\_research.pdf}; \texttt{train\_lightgcn.py}; \texttt{svd\_diversity\_analysis.py}; \texttt{reports/svd\_report\_gowalla.json}; \texttt{phn/solvers.py}; \texttt{solver.py} \\
+    \textbf{Tập dữ liệu \& phần cứng} & Gowalla ($N = 70{,}839$; $d = 64$) \& Amazon-Book ($N = 144{,}242$; $d = 64$) --- GPU NVIDIA RTX 3050 Laptop (6.44 GB VRAM) \\
+    \rowcolor{zebrabg}
+    \textbf{Vai trò tài liệu} & Phản biện toàn diện trước khi cài đặt kiến trúc PE-PHN cốt lõi, nhằm tránh bẫy tràn VRAM, mâu thuẫn lý thuyết và câu hỏi vặn từ hội đồng \\
+    \bottomrule
+\end{tabularx}
+
+% =============================================================================
+% PHẦN 0: TÓM TẮT ĐIỀU HÀNH
+% =============================================================================
+\plainsection{Tóm tắt điều hành (Executive Summary)}
+
+Ý tưởng cốt lõi của PE-PHN là đóng băng bảng embedding đã tiền huấn luyện $E^{(0)}$ của LightGCN, sau đó dùng một Pareto Hypernetwork nhận vector ưu tiên $r = [r_{\mathrm{acc}}, r_{\mathrm{div}}]$ để sinh hai ma trận hạng thấp tạo phần điều chỉnh $\Delta E^{(0)} = B A$ cộng vào tầng embedding đầu tiên trước khi lan truyền qua đồ thị hai phía. Hướng tiếp cận này đúng đắn về mặt động lực (tránh train lại nhiều mô hình, giữ nguyên tín hiệu cộng tác bậc cao của LightGCN).
+
+Tuy nhiên, khi soi chiếu chi tiết giữa bản thảo \texttt{PE\_PHN\_research.pdf}, cấu trúc bộ dữ liệu thực tế và thuật toán tối ưu đa mục tiêu (LS / EPO), tài liệu này chỉ ra \textbf{7 lỗ hổng nghiêm trọng} cần xử lý dứt điểm trước khi viết code thực nghiệm chính thức:
+
+\begin{tabularx}{\linewidth}{C{0.7cm} L{3.6cm} C{2.3cm} L{4.2cm} Y}
+    \rowcolor{navy}
+    \textbf{\color{white} STT} & \textbf{\color{white} Lỗ hổng / Rủi ro} & \textbf{\color{white} Mức độ} & \textbf{\color{white} Hệ quả nếu giữ nguyên} & \textbf{\color{white} Hướng xử lý khuyến nghị} \\
+    \textbf{1} & Bùng nổ tham số ở ma trận $B$ ($N \times r$) \& mâu thuẫn tuyên bố ``regardless of graph size'' & \textbf{\color{critred} NGHIÊM TRỌNG} & Hypernet phình tới $56.72\mathrm{M}$ (Gowalla) / $115.44\mathrm{M}$ (Amazon-Book), nặng $>12.5\times$ LightGCN gốc; dễ tràn VRAM 6GB. & Chuyển sang Hướng A ($B$ dùng chung, sinh $A(r)$) hoặc Hướng C ($\Delta E^{(0)} = E^{(0)} U(r)V(r)$, độc lập $N$). \\
+    \rowcolor{zebrabg}
+    \textbf{2} & Phá vỡ tính chất Zero-Init của LoRA tại Epoch 0 & \textbf{\color{critred} NGHIÊM TRỌNG} & Head \texttt{Linear} mặc định sinh $\Delta E^{(0)} \neq 0$ làm hỏng tri thức 900 epoch của $E^{(0)}$, tụt Recall@20 ngay bước đầu. & Zero-init weight \& bias cho \textbf{đúng 1 trong 2} head đầu ra ($A$ hoặc $B$), không zero cả 2. \\
+    \textbf{3} & Bỏ lỡ tính tuyến tính của lan truyền đồ thị LightGCN & \textbf{\color{highorg} CAO} & Tốn $\sim 33$--$272\,\mathrm{s/epoch}$ vì lặp lại \texttt{sparse.mm} trên $N \times d$; dễ bị hỏi về đặt LoRA ở $E^{(0)}$ vs.\ $E_{\mathrm{final}}$. & Cache $E_{\mathrm{base}} = \mathcal{P}(E^{(0)})$; lan truyền trên ma trận mảnh $B$ (nhanh hơn $d/r = 8\times$) hoặc bỏ qua $\mathcal{P}$ ở Hướng C. \\
+    \rowcolor{zebrabg}
+    \textbf{4} & Lệch thang đo \& bẫy ``Cosine Loss âm'' làm vỡ \texttt{EPOSolver} & \textbf{\color{highorg} CAO} & LS bị dồn cục nghiệm; \texttt{EPOSolver} gọi $\log(\hat{l}_k)$ sẽ lỗi \texttt{ValueError}/NaN nếu Diversity Loss $\le 0$. & Dịch Diversity Loss sang miền dương nghiêm ngặt $(1+\cos)/2$ hoặc $\cos^2 + \varepsilon$; bổ sung Loss Normalization. \\
+    \textbf{5} & Đường tắt triệt tiêu điểm $\hat{y}_{ui}$ \& gian lận thước đo ILD@K & \textbf{\color{highorg} CAO} & Nếu dùng sigmoid, mô hình hạ toàn bộ $\hat{y}_{ui} \to 0$ để giảm Loss; ILD trên $E_{\mathrm{new}}$ gây tăng đa dạng ảo. & Chuẩn hóa $\hat{y}_{ui}$ bằng Softmax theo tập ứng viên $I_u$; luôn dùng Fixed-Reference ILD@K trên $E^{(0)}$. \\
+    \rowcolor{zebrabg}
+    \textbf{6} & Lập luận bằng chứng SVD ($r_{95} = 39$) chưa đủ thuyết phục cho $r = 4..8$ & \textbf{\color{medamb} TRUNG BÌNH -- CAO} & $r_{95} = 39/64$ ($\sim 61\%$ chiều) dễ bị bắt bẻ là không đủ thấp; mới đo SVD tại 1 điểm duy nhất. & Nhấn mạnh Stable Rank $= 6.15$ và SVD Recovery ($r=2..8$ trội Pareto so với $r=64$); bổ sung ablation rank. \\
+    \rowcolor{zebrabg}
+    \textbf{7} & Nguy cơ Data Leakage, thiếu baseline \& chưa tách biệt hẳn với PaLoRA & \textbf{\color{medamb} TRUNG BÌNH} & Gowalla/Amazon-Book chỉ có \texttt{train}/\texttt{test}; thiếu tập \texttt{val} dễ bị loại bài; dễ bị coi là áp dụng lại PaLoRA. & Tách 10\% \texttt{train} làm \texttt{val}; định vị rõ đặc thù bảng embedding đồ thị $\mathcal{O}((|U|+|I|)d)$ và cấu trúc baseline. \\
+    \bottomrule
+\end{tabularx}
+
+% =============================================================================
+% LỖ HỔNG 1
+% =============================================================================
+\critiquesection{NGHIÊM TRỌNG}{critred}{Lỗ hổng 1: Bẫy bùng nổ tham số ở ma trận $B$ \& Mâu thuẫn tuyên bố ``regardless of graph size''}
+
+\subsec{1.1. Hiện trạng giả định trong bản thảo}
+Trong Abstract và Mục I của bản thảo \texttt{PE\_PHN\_research.pdf}, kiến trúc được mô tả là: \textit{``our hypernetwork generates two small, low-rank matrices A and B to adjust the initial embedding layer... This design keeps parameter generation lightweight regardless of graph size''}. Tuy nhiên, giả định này đang đồng nhất LoRA trên tầng \texttt{Linear} (trong LLM/CNN) với LoRA trên bảng \texttt{Embedding} (trong LightGCN).
+
+\subsec{1.2. Chứng minh định lượng: LoRA-PHN ngây thơ còn NẶNG hơn LightGCN gốc $\sim 12.5$ lần}
+Xét bảng embedding tầng 0 của LightGCN có kích thước $E^{(0)} \in \mathbb{R}^{N \times d}$ với $N = |\mathcal{U}| + |\mathcal{I}|$ và $d = 64$. Khi phân rã $\Delta E^{(0)} = \frac{\alpha}{r} B A$ với hạng $r = 8$ và lớp ẩn Hypernetwork $h = 100$ (giống mặc định của \texttt{LeNetHyper}):
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Ma trận $A \in \mathbb{R}^{r \times d} = (8 \times 64)$:} chỉ có $512$ phần tử --- rất nhỏ.
+    \item \textbf{Ma trận $B \in \mathbb{R}^{N \times r}$:} vẫn mang chiều $N$ của toàn bộ user và item! Trên Gowalla ($N = 70{,}839$), $B$ có $566{,}712$ phần tử; trên Amazon-Book ($N = 144{,}242$), $B$ có $1{,}153{,}936$ phần tử.
+    \item \textbf{Hiệu ứng nhân phình của Hypernetwork:} Một lớp đầu ra \texttt{Linear(h, out\_dim)} của Hypernetwork cần $h \times \mathrm{out\_dim}$ tham số. Do đó, nếu dùng một Hypernetwork chuẩn sinh trực tiếp $B(r)$ và $A(r)$, riêng ma trận trọng số của head sinh $B$ đã tiêu tốn $100 \times (N \times 8)$ tham số --- tức tỷ lệ tuyến tính $\mathcal{O}(h \cdot N \cdot r)$ theo kích thước đồ thị $N$!
+\end{itemize}
+
+\begin{tabularx}{\linewidth}{L{4.3cm} C{2.6cm} C{2.3cm} C{2.5cm} Y}
+    \rowcolor{navy}
+    \textbf{\color{white} Phương án kiến trúc ($h=100, r=8, d=64$)} & \textbf{\color{white} Độ phức tạp tham số} & \textbf{\color{white} Gowalla ($N=70{,}839$)} & \textbf{\color{white} Amazon-Book ($N=144{,}242$)} & \textbf{\color{white} Đánh giá tính ``Parameter-Efficient''} \\
+    \textbf{LightGCN gốc ($E^{(0)}$ đơn lẻ)} & $N \times d$ & $4.53\mathrm{M}$ & $9.23\mathrm{M}$ & Mốc tham chiếu (Baseline) \\
+    \rowcolor{zebrabg}
+    \textbf{Full-PHN ngây thơ (sinh toàn bộ $E^{(0)}$)} & $h \times N \times d$ & $453.4\mathrm{M}$ & $923.1\mathrm{M}$ & Không khả thi (tràn VRAM) \\
+    \textbf{LoRA-PHN ngây thơ (sinh thẳng $B(r), A(r)$)} & $h \times (N r + r d)$ & $56.72\mathrm{M}$ ($12.5\times$) & $115.44\mathrm{M}$ ($12.5\times$) & \textbf{\color{critred} VI PHẠM} --- nặng gấp $12.5\times$ gốc! \\
+    \rowcolor{zebrabg}
+    \textbf{Hướng A: $B$ dùng chung, sinh $A(r)$ hoặc $M(r)$} & $N r + h \cdot r d$ & $\sim 0.62\mathrm{M}$ ($\sim 13.7\%$) & $\sim 1.21\mathrm{M}$ ($\sim 13.1\%$) & Rất nhẹ, phụ thuộc nhẹ $\mathcal{O}(N r)$ \\
+    \textbf{Hướng B: Chunked Hypernet cho $B(r), A(r)$} & $K e + h (N r / K)$ & $\sim 1.5$--$4\mathrm{M}$ (tùy $K$) & $\sim 2.5$--$6\mathrm{M}$ (tùy $K$) & Cân bằng nhưng chậm khi eval \\
+    \rowcolor{zebrabg}
+    \textbf{Hướng C: Feature-space $\Delta E^{(0)} = E^{(0)} U(r)V(r)$} & $h \times (2 d r) + \mathrm{MLP}$ & $\sim 0.12\mathrm{M}$ ($\sim 2.7\%$) & $\sim 0.12\mathrm{M}$ ($\sim 1.3\%$) & \textbf{\color{solgrn} ĐỘC LẬP HOÀN TOÀN VỚI $N$!} \\
+    \bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{solbox}{Hệ quả \& Hướng giải quyết cho Lỗ hổng 1}
+    \textbf{Rủi ro phần cứng:} Với $56.7\mathrm{M}$--$115.4\mathrm{M}$ tham số của LoRA-PHN ngây thơ, chỉ riêng trọng số + gradient + 2 trạng thái optimizer Adam đã ngốn $>1.8\,$GB cho mỗi lần forward/backward, chưa kể bộ nhớ lưu đồ thị tính toán nếu chạy EPO trên RTX 3050 6GB.
+    \begin{enumerate}[leftmargin=16pt, itemsep=2pt]
+        \item \textbf{Hướng C (Feature-Space Low-Rank Adaptation):} Đặt $\Delta E^{(0)}(r) = E^{(0)} \cdot U(r) V(r)$ với $U(r) \in \mathbb{R}^{d \times r}$, $V(r) \in \mathbb{R}^{r \times d}$. Hypernetwork chỉ sinh $2 \times 64 \times 8 = 1{,}024$ số ($\sim 0.12\mathrm{M}$ tham số), hoàn toàn bất biến trước kích thước đồ thị $N$ --- khớp 100\% câu tuyên bố trong Abstract. Tuy nhiên cần kiểm chứng thực nghiệm xem biến đổi đồng nhất trong không gian cột của $E^{(0)}$ có đủ linh hoạt để đạt vùng Diversity cao nhất hay không.
+        \item \textbf{Hướng A (Shared Basis $B$ + Preference-Conditioned $A(r)$ hoặc Core $M(r) \in \mathbb{R}^{r \times r}$):} Đặt $B \in \mathbb{R}^{N \times r}$ là tham số học chung (không phụ thuộc $r$), Hypernetwork chỉ sinh $A(r) \in \mathbb{R}^{r \times d}$ hoặc ma trận trộn $M(r) \in \mathbb{R}^{r \times r}$. Cách này chỉ tốn $\sim 13\%$ số tham số của LightGCN nhưng cho phép cập nhật riêng từng user/item thông qua cơ sở $B$.
+    \end{enumerate}
+\end{solbox}
+
+% =============================================================================
+% LỖ HỔNG 2
+% =============================================================================
+\critiquesection{NGHIÊM TRỌNG}{critred}{Lỗ hổng 2: Phá vỡ tính chất Zero-Init của LoRA tại Epoch 0}
+
+Trong LoRA chuẩn (Hu et al., 2022), ma trận $A$ được khởi tạo ngẫu nhiên (Gaussian/Kaiming) còn ma trận $B$ được khởi tạo bằng $0$. Nhờ vậy, tại thời điểm bắt đầu fine-tune ($t = 0$), $\Delta W = B A = 0 \Rightarrow E = E^{(0)}$, bảo toàn nguyên vẹn biểu diễn chất lượng cao mà LightGCN đã mất hàng trăm epoch mới học được.
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Vấn đề khi qua Hypernetwork:} Các lớp \texttt{nn.Linear} mặc định trong PyTorch sử dụng khởi tạo Kaiming Uniform (khác $0$). Do đó, ngay lần gọi forward đầu tiên, Hypernetwork sẽ sinh ra $A(r) \neq 0$ và $B(r) \neq 0$ ngẫu nhiên, cộng một nhiễu loạn biên độ lớn trực tiếp vào $E^{(0)}$.
+    \item \textbf{Tác hại dây chuyền:} \texttt{Recall@20} tụt mạnh ngay ở những epoch đầu; trong giai đoạn khởi động, gradient của BPR Loss và Diversity Loss trở nên hỗn loạn --- đặc biệt nguy hiểm khi dùng \texttt{EPOSolver} vì ma trận tích vô hướng gradient $G G^\top$ có thể bị lệch hướng hoặc mất ổn định số học.
+\end{itemize}
+
+\begin{infobox}{Khuyến nghị khắc phục (Zero-Init bất đối xứng cho Hypernetwork)}
+    \textbf{Cách làm đúng:} Đặt \texttt{weight = 0} và \texttt{bias = 0} cho \textbf{ĐÚNG MỘT} head đầu ra (ví dụ head sinh $V(r)$ trong Hướng C, hoặc head sinh $A(r)/M(r)$ trong Hướng A), giữ head/ma trận còn lại khởi tạo chuẩn bình thường (ví dụ Kaiming hoặc Normal $\sigma = 0.02$).\\[3pt]
+    \textbf{Cảnh báo bẫy Saddle Point:} Tuyệt đối \textbf{KHÔNG} zero-init đồng thời cả hai ma trận $A$ và $B$ (hoặc $U$ và $V$), vì khi $\Delta E^{(0)} = B A$ mà cả $B = 0$ và $A = 0$ thì $\frac{\partial (BA)}{\partial A} = B^\top = 0$ và $\frac{\partial (BA)}{\partial B} = A^\top = 0$ --- toàn bộ Hypernetwork bị triệt tiêu gradient, không thể học được!
+\end{infobox}
+
+% =============================================================================
+% LỖ HỔNG 3
+% =============================================================================
+\critiquesection{CAO}{highorg}{Lỗ hổng 3: Bỏ lỡ tính tuyến tính của lan truyền đồ thị LightGCN}
+
+Theo kết quả benchmark thực tế trên GPU RTX 3050 trong quá trình huấn luyện \texttt{train\_lightgcn.py}, phép lan truyền đồ thị \texttt{torch.sparse.mm} qua 3 tầng GCN tiêu tốn $\sim 33.7\,\mathrm{s/epoch}$ (Gowalla) và $\sim 151.9$--$272\,\mathrm{s/epoch}$ (Amazon-Book, \texttt{bs=2048}). Nếu mỗi mini-batch trong PE-PHN lại lấy $E^{(0)} + \Delta E^{(0)}$ chạy lại \texttt{model.computer()}, thời gian train cả Hypernetwork (và đặc biệt là EPO) sẽ trở nên quá chậm.
+
+\subsec{3.1. Khai thác đẳng thức tuyến tính của toán tử LightGCN}
+Khi tắt edge-dropout (\texttt{dropout=False}, đúng cấu hình chuẩn cho Gowalla và Amazon-Book), toán tử lan truyền $K$ tầng của LightGCN là một phép biến đổi tuyến tính cố định $\mathcal{P} = \frac{1}{K+1} \sum_{k=0}^{K} \tilde{A}^k$ (với $\tilde{A} = D^{-1/2} A D^{-1/2}$). Do đó:
+
+\begin{formulabox}
+    \[
+        E_{\mathrm{final}}(r) = \mathcal{P}\!\left(E^{(0)} + \Delta E^{(0)}(r)\right) = \mathcal{P}\!\left(E^{(0)}\right) + \mathcal{P}\!\left(\Delta E^{(0)}(r)\right) = E_{\mathrm{base}} + \mathcal{P}\!\left(\Delta E^{(0)}(r)\right)
+    \]
+\end{formulabox}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Tiết kiệm cho Hướng A / B ($\Delta E^{(0)} = B A$):} $E_{\mathrm{base}} = \mathcal{P}(E^{(0)})$ được tính trước \textbf{1 LẦN DUY NHẤT} và đóng băng (không cần chạy lại suốt quá trình train/eval). Hơn nữa, $\mathcal{P}(B A) = (\mathcal{P} B) A$: chỉ cần nhân ma trận thưa $\tilde{A}$ với ma trận mảnh $B \in \mathbb{R}^{N \times r}$ ($r = 8$) thay vì ma trận dày $N \times 64$ --- giảm khối lượng phép tính \texttt{sparse.mm} tới $d/r = 8$ lần!
+    \item \textbf{Tiết kiệm cực đại cho Hướng C ($\Delta E^{(0)} = E^{(0)} U(r) V(r)$):} Vì phép nhân ma trận kết hợp được từ bên phải, ta có $\mathcal{P}(E^{(0)} U(r) V(r)) = (\mathcal{P} E^{(0)}) U(r) V(r) = E_{\mathrm{base}} U(r) V(r)$. Nghĩa là \textbf{KHÔNG CẦN} chạy bất kỳ phép lan truyền đồ thị \texttt{sparse.mm} nào trong toàn bộ vòng lặp train và inference!
+\end{itemize}
+
+\begin{warnbox}{Câu hỏi phản biện từ hội đồng cần chuẩn bị trả lời trước}
+    \textbf{Hội đồng chắc chắn sẽ hỏi:} \textit{``Tại sao không đặt LoRA trực tiếp vào embedding đầu ra $E_{\mathrm{final}}$ mà lại đặt vào tầng $E^{(0)}$?''}\\[3pt]
+    \textbf{Cách trả lời chính xác về mặt toán học:} Nếu dùng Hướng C ($\Delta E^{(0)} = E^{(0)} U V$), về mặt đại số việc đặt ở $E^{(0)}$ tương đương với biến đổi $E_{\mathrm{base}} U V$ (lợi thế là không phải chạy \texttt{sparse.mm} lúc train, nhưng mất hiệu ứng làm trơn cục bộ theo đồ thị). Ngược lại, nếu dùng Hướng A hoặc B ($\Delta E^{(0)} = B A$), việc đặt ở $E^{(0)}$ \textbf{khác hoàn toàn} với đặt ở $E_{\mathrm{final}}$: vì $B$ phải đi qua toán tử lan truyền $\mathcal{P}(B)$, các điều chỉnh cho từng item/user sẽ lan tỏa sang các nút lân cận bậc $1..3$ (graph-aware smoothing), giúp các item ít tương tác (long-tail) vẫn nhận được tín hiệu điều chỉnh ổn định để cải thiện Diversity.
+\end{warnbox}
+
+% =============================================================================
+% LỖ HỔNG 4
+% =============================================================================
+\critiquesection{CAO}{highorg}{Lỗ hổng 4: Chênh lệch thang đo \& Bẫy ``Loss âm làm vỡ EPOSolver''}
+
+Trong báo cáo \texttt{svd\_report\_gowalla.json}, ở ngay epoch 1 khi fine-tune cùng lúc, \texttt{bpr\_loss = 0.0254} trong khi \texttt{div\_loss = 0.1582} (lớn gấp $\sim 6.2$ lần), và đến epoch 10 thì \texttt{bpr\_loss = 0.0278} còn \texttt{div\_loss = 0.0079} (nhỏ hơn $\sim 3.5$ lần). Sự biến thiên và chênh lệch thang đo này gây ra 2 vấn đề lớn:
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Với Linear Scalarization (LS):} Ngoài nhược điểm cố hữu là không tìm được nghiệm trên đoạn lõm (non-convex) của biên Pareto, LS rất nhạy với tỷ lệ thang đo giữa 2 hàm loss: các điểm nghiệm trên biên sẽ bị dồn cụm vào một góc thay vì trải đều theo vector ưu tiên $r$.
+    \item \textbf{LỖ HỔNG TOÁN HỌC TRỰC TIẾP TRONG \texttt{EPOSolver} (\texttt{phn/solvers.py}):} Kiểm tra trực tiếp mã nguồn \texttt{phn/solvers.py} (dòng 174--191) và \texttt{solver.py} cho thấy hàm \texttt{mu(rl)} và \texttt{adjustments(l, r)} tính độ không đồng đều dựa trên KL-divergence: $\hat{l}_k = \frac{r_k l_k}{\sum_j r_j l_j}$ và $\log(\hat{l}_k \cdot m)$, đồng thời kiểm tra điều kiện \texttt{if len(np.where(rl < 0)[0]): raise ValueError("rl<0")}. Điều này \textbf{BẮT BUỘC} mọi hàm loss thành phần $l_k$ phải \textbf{DƯƠNG NGHIÊM NGẶT} ($l_k > 0$).
+    \item \textbf{Vì sao Cosine Diversity Loss có thể âm hoặc bằng $0$?} Công thức $\mathcal{L}_{\mathrm{div}}(u) = \sum_{i \neq j} \hat{y}_{ui} \hat{y}_{uj} \cos(\mathbf{e}_i, \mathbf{e}_j)$ có $\cos(\mathbf{e}_i, \mathbf{e}_j) \in [-1, 1]$. Khi mô hình đẩy các vector item sang hướng đối lập nhau trên mặt cầu đơn vị, tổng các cặp $\cos$ mang dấu \textbf{ÂM} rất dễ khiến $\mathcal{L}_{\mathrm{div}}(u) < 0$ (hoặc $\approx 0$), làm \texttt{EPOSolver} ném \texttt{ValueError}, ra \texttt{NaN} ở phép $\log$, hoặc âm thầm rơi về nhánh fallback của LS!
+    \item \textbf{Chi phí tính toán của EPO:} Ở mỗi bước cập nhật, EPO phải gọi \texttt{torch.autograd.grad(..., retain\_graph=True)} tới 2 lần cho toàn bộ \texttt{hnet.parameters()}. Điều này càng khẳng định bắt buộc phải giữ Hypernetwork cực gọn (Lỗ hổng 1) trước khi đưa EPO vào huấn luyện.
+\end{itemize}
+
+\begin{solbox}{Giải pháp cho Lỗ hổng 4 (An toàn tuyệt đối cho cả LS và EPO)}
+    \begin{enumerate}[leftmargin=16pt, itemsep=2pt]
+        \item \textbf{Chuyển Cosine Diversity Loss về miền dương nghiêm ngặt $[0, 1]$:} Thay $\cos(\mathbf{e}_i, \mathbf{e}_j)$ bằng $\frac{1 + \cos(\mathbf{e}_i, \mathbf{e}_j)}{2}$ (chỉ bằng $0$ khi hai item đối nghịch hoàn toàn) hoặc dùng $\cos^2(\mathbf{e}_i, \mathbf{e}_j)$ (phạt cả tương đồng cùng chiều lẫn ngược chiều, luôn $\ge 0$), và cộng thêm $\varepsilon = 10^{-6}$ trước khi đưa vào \texttt{EPOSolver}.
+        \item \textbf{Chuẩn hóa thang đo (Loss Normalization / Scaling):} Chia mỗi loss cho giá trị mốc ban đầu $l_k^{(0)}$ tại epoch 0 (hoặc trung bình trượt EMA) trước khi tính trọng số LS để tránh dồn cục trên biên Pareto.
+    \end{enumerate}
+\end{solbox}
+
+% =============================================================================
+% LỖ HỔNG 5
+% =============================================================================
+\critiquesection{CAO}{highorg}{Lỗ hổng 5: Đường tắt triệt tiêu điểm $\hat{y}_{ui}$ \& Rủi ro ``tăng đa dạng ảo'' trên ILD@K}
+
+Xét công thức hàm mất mát đa dạng đã đề xuất:
+\begin{formulabox}
+    \[
+        \mathcal{L}_{\mathrm{div}}(u) = \sum_{i \in I_u} \sum_{j \in I_u, \, j \neq i} \hat{y}_{ui} \, \hat{y}_{uj} \cdot \frac{\mathbf{e}_i^\top \mathbf{e}_j}{\|\mathbf{e}_i\| \, \|\mathbf{e}_j\|}
+    \]
+\end{formulabox}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Bẫy 1 --- Đường tắt triệt tiêu $\hat{y}_{ui}$ khi dùng Sigmoid:} Trong code \texttt{svd\_diversity\_analysis.py} có hai chế độ \texttt{score\_mode} là \texttt{'softmax'} và \texttt{'sigmoid'}. Nếu chọn \texttt{'sigmoid'} (không có ràng buộc $\sum \hat{y}_{ui} = 1$), cách dễ nhất để gradient hạ nhanh $\mathcal{L}_{\mathrm{div}}$ về $0$ không phải là làm các item đa dạng hơn, mà là đẩy điểm tương đồng $\mathbf{e}_u^\top \mathbf{e}_i$ của toàn bộ các item trong tập ứng viên $I_u$ xuống rất âm để $\hat{y}_{ui} \to 0$! Hệ quả là \texttt{Recall@20} sụp đổ mà cấu trúc phân bố item không hề đa dạng hơn.
+    \item \textbf{Bẫy 2 --- Thước đo ILD@K tự lừa dối trên embedding biến đổi:} Nếu đo Intra-List Diversity (ILD@K) trực tiếp trên embedding đầu ra $E_{\mathrm{new}}(r)$ của mô hình vừa fine-tune, mạng có thể ``gian lận'' bằng cách xoay hoặc kéo dãn góc giữa các vector item trong không gian embedding mới làm giá trị $(1 - \cos)$ tăng vọt dù danh sách Top-20 gợi ý thực tế gần như không thay đổi.
+\end{itemize}
+
+\begin{infobox}{Quy tắc bắt buộc khi cài đặt Loss \& Evaluation}
+    \textbf{Trong khi train (Loss):} Luôn cố định \texttt{score\_mode='softmax'} (có nhiệt độ $\tau$) trên tập ứng viên Top-$C$ (ví dụ $C = 50$) để $\sum_{i \in I_u} \hat{y}_{ui} = 1$. Khi tổng xác suất bị ghim bằng $1$, mô hình không thể đẩy mọi $\hat{y}_{ui}$ về $0$ mà buộc phải tái phân bổ xác suất cho những cặp item ít tương đồng nhau.\\[3pt]
+    \textbf{Trong khi đánh giá (Evaluation):} Luôn tính ILD@K bằng \textbf{Fixed-Reference ILD@K} --- tức dùng danh sách Top-20 do mô hình PE-PHN($r$) sinh ra, nhưng tra khoảng cách cosine trên không gian embedding tiền huấn luyện cố định $E^{(0)}$ (giống hàm \texttt{evaluate\_accuracy\_and\_diversity} đã viết trong \texttt{svd\_diversity\_analysis.py}), và mô tả rõ giao thức này trong phần Evaluation của bài báo để ghi điểm chặt chẽ khoa học.
+\end{infobox}
+
+% =============================================================================
+% LỖ HỔNG 6
+% =============================================================================
+\critiquesection{TRUNG BÌNH -- CAO}{medamb}{Lỗ hổng 6: Chỉnh lại lập luận bằng chứng SVD \& Giới hạn phân tích 1 điểm}
+
+Số liệu trong \texttt{svd\_report\_gowalla.json} (fine-tune 10 epoch từ \texttt{run\_005} trên Gowalla, $d = 64$) cho thấy những con số hai mặt cần hết sức cẩn trọng khi đưa vào bài báo:
+
+\begin{tabularx}{\linewidth}{L{3.5cm} C{1.7cm} C{1.7cm} C{2.3cm} C{1.7cm} Y}
+    \rowcolor{navy}
+    \textbf{\color{white} Hạng cắt cụt SVD ($r$)} & \textbf{\color{white} Recall@20} & \textbf{\color{white} NDCG@20} & \textbf{\color{white} Fixed-Ref ILD@20} & \textbf{\color{white} DivLoss} & \textbf{\color{white} Nhận xét chuyên môn} \\
+    \textbf{$r = 0$ (Base LightGCN $E^{(0)}$)} & 0.1465 & 0.1224 & 0.1909 & 0.3326 & Accuracy cao nhất, Diversity thấp nhất \\
+    \rowcolor{zebrabg}
+    \textbf{$r = 2$} & 0.1458 & 0.1187 & 0.2060 & 0.2321 & ILD cao nhất, chỉ mất $\sim 0.5\%$ Recall@20 \\
+    \textbf{$r = 4$} & 0.1454 & 0.1178 & 0.2047 & 0.1966 & \textbf{TRỘI PARETO} so với $r = 64$ ở cả 2 chỉ số \\
+    \rowcolor{zebrabg}
+    \textbf{$r = 8$} & 0.1446 & 0.1169 & 0.2023 & 0.1599 & \textbf{TRỘI PARETO} so với $r = 64$ ở cả 2 chỉ số \\
+    \textbf{$r = 16$} & 0.1439 & 0.1153 & 0.1988 & 0.1281 & ILD bắt đầu giảm dần khi rank tăng \\
+    \rowcolor{zebrabg}
+    \textbf{$r = 64$ (Full Fine-Tune)} & 0.1419 & 0.1130 & 0.1961 & 0.1165 & \textbf{KÉM HƠN} $r = 2..8$ trên cả Recall \& ILD! \\
+    \bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Điểm yếu trong lập luận hiện tại ($r_{95} = 39$):} Trong \texttt{svd\_report\_gowalla.json}, $\Delta E^{(0)}$ có $r_{80} = 21$, $r_{90} = 30$, $r_{95} = 39$ (trên tổng $d = 64$ chiều) và $\mathrm{effective\_rank} = 51.69$. Nếu viết trong bài báo rằng \textit{``vì 95\% năng lượng nằm ở 39 chiều đầu nên dùng LoRA hạng $r = 4$ hay $r = 8$ là đủ''}, phản biện sẽ bắt bẻ ngay: \textit{``$39/64$ chiếm tới $61\%$ số chiều chứ không hề thấp, sao lại chọn $r = 8$ (chỉ giữ $\sim 52.5\%$ năng lượng)?''}
+    \item \textbf{Lập luận đúng đắn và thuyết phục hơn nhiều:} (1) So sánh \textbf{Stable Rank} của $\Delta E^{(0)}$ ($6.15$) với $E^{(0)}$ gốc ($60.41$) --- độ tập trung phổ của biến thiên cao hơn gần $10$ lần so với ma trận gốc. (2) Quan trọng nhất là bảng SVD Recovery ở trên: các chiều sau $r = 8$ thực chất chứa nhiễu quá khớp (overfitting) lên tập ứng viên, khiến $r = 2..8$ đạt kết quả \textbf{TRỘI PARETO} (Recall@20 $= 0.1446$--$0.1458 > 0.1419$ và ILD@20 $= 0.2023$--$0.2060 > 0.1961$) so với fine-tune toàn phần $r = 64$!
+    \item \textbf{Hạn chế 1 điểm đơn lẻ:} SVD vừa chạy mới kiểm tra cho 1 cặp trọng số (\texttt{bpr\_weight=1.0, lambda\_div=1.0}), chưa chứng minh hợp không gian con (union of subspaces) dọc toàn bộ biên Pareto từ $r = [1, 0]$ đến $[0, 1]$ cũng nằm gọn trong cùng rank nhỏ. Cần bổ sung thực nghiệm Ablation trực tiếp trên PE-PHN với $r \in \{2, 4, 8, 16\}$.
+\end{itemize}
+
+% =============================================================================
+% LỖ HỔNG 7
+% =============================================================================
+\critiquesection{TRUNG BÌNH}{medamb}{Lỗ hổng 7: Thiết kế thực nghiệm, Data Leakage \& Định vị với PaLoRA}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+    \item \textbf{Nguy cơ Data Leakage trên Gowalla \& Amazon-Book:} Bộ dữ liệu chuẩn LightGCN chỉ cung cấp sẵn \texttt{train.txt} và \texttt{test.txt}. Nếu dùng trực tiếp kết quả trên \texttt{test.txt} để chọn siêu tham số (rank $r$, learning rate, nhiệt độ $\tau$, $\alpha$ của Dirichlet, epoch dừng sớm) thì bài báo mắc lỗi Data Leakage. Cần tách ngẫu nhiên $10\%$ tương tác từ \texttt{train.txt} làm tập validation cố định (\texttt{val.txt}) để tinh chỉnh, và chỉ đánh giá trên \texttt{test.txt} một lần cuối cùng.
+    \item \textbf{Định vị đóng góp khoa học trước PaLoRA (Dimitriadis et al., 2025):} Trong Mục II.C của \texttt{PE\_PHN\_research.pdf} đã trích dẫn PaLoRA [14]. Phản biện có thể hỏi: \textit{``PE-PHN khác gì việc cắm PaLoRA lên LightGCN?''} Bài báo cần làm nổi bật 3 điểm khác biệt thực chất:
+    \begin{enumerate}[leftmargin=16pt, itemsep=1pt]
+        \item Khác với CNN/LLM có nhiều tầng Linear $W_l$, LightGCN không có ma trận trọng số tầng nào ngoài bảng embedding đồ thị khổng lồ $\mathcal{O}((|\mathcal{U}|+|\mathcal{I}|)d)$ khiến thiết kế đầu ra Hypernetwork khác hoàn toàn (Hướng A/C);
+        \item Việc chỉ chèn thích ứng tại tầng 0 cho phép tận dụng tính tuyến tính của lan truyền đồ thị $\mathcal{P}$ để tái sử dụng $E_{\mathrm{base}} = \mathcal{P}(E^{(0)})$ và truyền tín hiệu đa dạng có cấu trúc lân cận;
+        \item Bài toán gợi ý có tương tác gián tiếp (implicit feedback) và ràng buộc tính ILD tham chiếu cố định khác với phân loại ảnh/văn bản.
+    \end{enumerate}
+    \item \textbf{Bộ Baseline \& Metric tối thiểu cần có trong thực nghiệm:}
+    \begin{itemize}[leftmargin=14pt, itemsep=1pt]
+        \item \textit{Baselines:} (1) Base LightGCN ($r=[1,0]$); (2) Multi-model Fixed LS (train độc lập 5--7 điểm trọng số); (3) Re-ranking hậu xử lý (MMR / DPP); (4) Full/Chunked-PHN (nếu chạy vừa VRAM để làm đối chứng); (5) PE-PHN (LS) và PE-PHN (EPO).
+        \item \textit{Metrics:} Accuracy (Recall@20, NDCG@20), Diversity (Fixed-Ref ILD@20), Chất lượng biên Pareto (Hypervolume --- HV trên mặt phẳng chuẩn hóa), và Hiệu năng hệ thống (Số tham số huấn luyện được, Peak VRAM MB, Thời gian train/epoch, Độ trễ sinh nghiệm khi đổi $r$).
+    \end{itemize}
+\end{itemize}
+
+% =============================================================================
+% LỘ TRÌNH HÀNH ĐỘNG
+% =============================================================================
+\plainsection{Lộ trình triển khai đề xuất (5 bước kiểm chứng từ nhỏ đến lớn)}
+
+\begin{tabularx}{\linewidth}{C{1.5cm} Y L{5.8cm}}
+    \rowcolor{navy}
+    \textbf{\color{white} Bước} & \textbf{\color{white} Công việc cần làm} & \textbf{\color{white} Tiêu chí đạt (Pass Criteria)} \\
+    \textbf{Bước 1} & Tách 10\% \texttt{train.txt} $\to$ \texttt{val.txt}; chốt tiền huấn luyện chuẩn $E^{(0)}$ trên train mới (Gowalla \& Amazon-Book); tiền tính $E_{\mathrm{base}} = \mathcal{P}(E^{(0)})$. & Có sẵn cặp $(E^{(0)}, E_{\mathrm{base}})$ và tập \texttt{val} cố định không đụng tới \texttt{test.txt}. \\
+    \rowcolor{zebrabg}
+    \textbf{Bước 2} & Cài đặt song song kiến trúc Hướng C ($E^{(0)} U(r) V(r)$) và Hướng A ($B A(r)$) với Zero-Init ở đúng 1 head đầu ra. & Tại epoch 0 với mọi $r$, $\Delta E^{(0)} = 0$ và Recall@20 khớp đúng Base LightGCN. \\
+    \textbf{Bước 3} & Chạy kiểm thử nhanh trên Gowalla dùng Linear Scalarization (LS) + Softmax Diversity Loss (miền dương) + khai thác tính tuyến tính $\mathcal{P}$. & 1 epoch chạy nhanh ($<5\,\mathrm{s}$), VRAM $< 4\,$GB, vẽ được đường biên Recall@20 vs.\ Fixed-Ref ILD@20 tách rõ. \\
+    \rowcolor{zebrabg}
+    \textbf{Bước 4} & Tích hợp \texttt{EPOSolver} (từ \texttt{solver.py} với loss dương nghiêm ngặt) và so sánh Hypervolume với LS \& Multi-model Fixed LS. & \texttt{EPOSolver} chạy ổn định không NaN/\texttt{ValueError}, biên Pareto trải đều hơn LS. \\
+    \textbf{Bước 5} & Chạy hoàn chỉnh trên Amazon-Book + Ablation (Hướng A vs.\ Hướng C, rank $r \in \{2, 4, 8, 16\}$, Zero-Init vs.\ Random-Init) trên \texttt{test.txt}. & Đầy đủ bảng số liệu, biểu đồ Pareto Front \& HV phục vụ viết Mục III--IV của bài báo \texttt{PE\_PHN\_research.pdf}. \\
+    \bottomrule
+\end{tabularx}
+
+\end{document}
