@@ -544,5 +544,83 @@
     "saved_at": "2026-12-28 16:02:17",
     "file": "run_007_lgn-gowalla-3-64_best_20261228_160217.pt",
     "path": "C:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_007_lgn-gowalla-3-64_best_20261228_160217.pt"
+  },
+  {
+    "run_id": "run_008",
+    "tag": "final",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 50,
+    "metrics": {
+      "precision": [
+        0.05530008707883983
+      ],
+      "recall": [
+        0.18039553744406286
+      ],
+      "ndcg": [
+        0.1530539020785693
+      ],
+      "f1": [
+        0.08465060774449315
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 50,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-29 18:18:46",
+    "file": "run_008_lgn-gowalla-3-64_final_20261229_181846.pt",
+    "path": "c:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_008_lgn-gowalla-3-64_final_20261229_181846.pt"
+  },
+  {
+    "run_id": "run_008",
+    "tag": "best",
+    "dataset": "gowalla",
+    "n_users": 29858,
+    "m_items": 40981,
+    "latent_dim": 64,
+    "n_layers": 3,
+    "epoch": 10,
+    "metrics": {
+      "precision": [
+        0.05545247504856317
+      ],
+      "recall": [
+        0.18124987776470763
+      ],
+      "ndcg": [
+        0.15328579933303405
+      ],
+      "f1": [
+        0.08492314676932164
+      ]
+    },
+    "hyperparams": {
+      "lr": 0.001,
+      "decay": 0.0001,
+      "bpr_batch_size": 2048,
+      "latent_dim": 64,
+      "n_layers": 3,
+      "epochs": 50,
+      "seed": 2020,
+      "topks": [
+        20
+      ]
+    },
+    "saved_at": "2026-12-29 18:18:46",
+    "file": "run_008_lgn-gowalla-3-64_best_20261229_181846.pt",
+    "path": "c:\\Pareto Approximation Research\\src\\models\\PE-PHN\\saved_embeddings\\run_008_lgn-gowalla-3-64_best_20261229_181846.pt"
   }
 ]
