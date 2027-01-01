@@ -2,12 +2,12 @@
 
 import copy
 import time
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import torch
 
-from .mmr import mmr_greedy_batch
+from .mmr import fair_mmr_greedy_batch, mmr_greedy_batch
 
 
 def _stats_ms(samples_ms: List[float]) -> Dict[str, float]:
@@ -250,4 +250,187 @@ def benchmark_serving_latency(
         },
         "gpu": gpu_res,
         "cpu": cpu_res,
+    }
+
+
+@torch.no_grad()
+def benchmark_gpu_serving_latency_3way(
+    model,
+    e_base_u: torch.Tensor,
+    e_base_i: torch.Tensor,
+    e_base_items_norm: torch.Tensor,
+    loader,
+    test_users: List[int],
+    device: torch.device,
+    batch_sizes: List[int] = (1, 8, 32, 128, 500),
+    n_stream: int = 200,
+    n_batch_users: int = 2000,
+    top_k: int = 20,
+    is_tail_mask_t: Optional[torch.Tensor] = None,
+) -> Dict:
+    """GPU-only serving latency comparing PE-PHN (3-task), Hybrid (C=100/500), MMR (C=100/500),
+    and optionally 3-term Fair-MMR (C=100/500) when `is_tail_mask_t` is provided.
+
+    Reports both:
+      - fixed-ray   : ray adaptation amortized once globally
+      - dynamic-ray : includes per-batch model.predict(ray) adaptation overhead
+    """
+    model.eval()
+    ray = torch.tensor([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0], device=device)
+
+    # 1. Measure 1-time GPU ray adaptation cost
+    for _ in range(10):
+        u_pe, i_pe = model.predict(ray)
+    _sync(device)
+    t0 = time.perf_counter()
+    for _ in range(30):
+        u_pe, i_pe = model.predict(ray)
+    _sync(device)
+    adapt_ms = float((time.perf_counter() - t0) * 1000.0 / 30.0)
+
+    i_pe_t = i_pe.T.contiguous()
+    i_base_t = e_base_i.T.contiguous()
+
+    # Warm-up kernels
+    w_t = torch.tensor(test_users[:8], dtype=torch.long, device=device)
+    _ = torch.topk(torch.matmul(u_pe[w_t], i_pe_t), k=top_k, dim=1)
+    _tv, _ti = torch.topk(torch.matmul(e_base_u[w_t], i_base_t), k=100, dim=1)
+    _rel = (_tv - _tv.min(1, keepdim=True).values) / (_tv.max(1, keepdim=True).values - _tv.min(1, keepdim=True).values + 1e-8)
+    _ = mmr_greedy_batch(_ti, _rel, e_base_items_norm, lam=0.5, top_k=top_k)
+    if is_tail_mask_t is not None:
+        _ = fair_mmr_greedy_batch(_ti, _rel, e_base_items_norm, is_tail_mask_t, ray=(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0), top_k=top_k)
+    _sync(device)
+
+    def _run_retrieval_only(u_mat, i_mat_t, uids):
+        _sync(device)
+        ts = time.perf_counter()
+        bu_t = torch.tensor(uids, dtype=torch.long, device=device)
+        sc = torch.matmul(u_mat[bu_t], i_mat_t)
+        _mask_batch_scores(sc, uids, loader)
+        _ = torch.topk(sc, k=top_k, dim=1)
+        _sync(device)
+        return (time.perf_counter() - ts) * 1000.0
+
+    def _run_mmr_style(u_mat, i_mat_t, uids, cand_k):
+        _sync(device)
+        ts = time.perf_counter()
+        bu_t = torch.tensor(uids, dtype=torch.long, device=device)
+        sc = torch.matmul(u_mat[bu_t], i_mat_t)
+        _mask_batch_scores(sc, uids, loader)
+        tv, ti = torch.topk(sc, k=cand_k, dim=1)
+        rel = (tv - tv.min(1, keepdim=True).values) / (tv.max(1, keepdim=True).values - tv.min(1, keepdim=True).values + 1e-8)
+        _ = mmr_greedy_batch(ti, rel, e_base_items_norm, lam=0.5, top_k=top_k)
+        _sync(device)
+        return (time.perf_counter() - ts) * 1000.0
+
+    def _run_fair_mmr_style(u_mat, i_mat_t, uids, cand_k):
+        _sync(device)
+        ts = time.perf_counter()
+        bu_t = torch.tensor(uids, dtype=torch.long, device=device)
+        sc = torch.matmul(u_mat[bu_t], i_mat_t)
+        _mask_batch_scores(sc, uids, loader)
+        tv, ti = torch.topk(sc, k=cand_k, dim=1)
+        rel = (tv - tv.min(1, keepdim=True).values) / (tv.max(1, keepdim=True).values - tv.min(1, keepdim=True).values + 1e-8)
+        _ = fair_mmr_greedy_batch(
+            ti, rel, e_base_items_norm, is_tail_mask_t,
+            ray=(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0), top_k=top_k,
+        )
+        _sync(device)
+        return (time.perf_counter() - ts) * 1000.0
+
+    # 2. Per-user online streaming (batch_size = 1)
+    stream_users = test_users[:n_stream]
+    samples = {
+        "pephn_fixed": [],
+        "pephn_dynamic": [],
+        "mmr_c100": [],
+        "hybrid_c100": [],
+        "mmr_c500": [],
+        "hybrid_c500": [],
+    }
+    if is_tail_mask_t is not None:
+        samples["fair_mmr_c100"] = []
+        samples["fair_mmr_c500"] = []
+
+    for uid in stream_users:
+        t_pe = _run_retrieval_only(u_pe, i_pe_t, [uid])
+        samples["pephn_fixed"].append(t_pe)
+        samples["pephn_dynamic"].append(t_pe + adapt_ms)
+        samples["mmr_c100"].append(_run_mmr_style(e_base_u, i_base_t, [uid], 100))
+        samples["hybrid_c100"].append(_run_mmr_style(u_pe, i_pe_t, [uid], 100))
+        samples["mmr_c500"].append(_run_mmr_style(e_base_u, i_base_t, [uid], 500))
+        samples["hybrid_c500"].append(_run_mmr_style(u_pe, i_pe_t, [uid], 500))
+        if is_tail_mask_t is not None:
+            samples["fair_mmr_c100"].append(_run_fair_mmr_style(e_base_u, i_base_t, [uid], 100))
+            samples["fair_mmr_c500"].append(_run_fair_mmr_style(e_base_u, i_base_t, [uid], 500))
+
+    per_user = {k: _stats_ms(v) for k, v in samples.items()}
+    per_user["n_requests"] = n_stream
+
+    # 3. Per-batch sweep across batch_sizes
+    batch_sweep = {}
+    for bs in batch_sizes:
+        if bs == 1:
+            row1 = {
+                "pephn_fixed_ms": per_user["pephn_fixed"]["mean_ms"],
+                "pephn_dynamic_ms": per_user["pephn_dynamic"]["mean_ms"],
+                "mmr_c100_ms": per_user["mmr_c100"]["mean_ms"],
+                "hybrid_c100_ms": per_user["hybrid_c100"]["mean_ms"],
+                "hybrid_c100_dyn_ms": per_user["hybrid_c100"]["mean_ms"] + adapt_ms,
+                "mmr_c500_ms": per_user["mmr_c500"]["mean_ms"],
+                "hybrid_c500_ms": per_user["hybrid_c500"]["mean_ms"],
+                "hybrid_c500_dyn_ms": per_user["hybrid_c500"]["mean_ms"] + adapt_ms,
+                "n_users": n_stream,
+            }
+            if is_tail_mask_t is not None:
+                row1["fair_mmr_c100_ms"] = per_user["fair_mmr_c100"]["mean_ms"]
+                row1["fair_mmr_c500_ms"] = per_user["fair_mmr_c500"]["mean_ms"]
+            batch_sweep["1"] = row1
+            continue
+
+        n_eval = min(max(bs, (n_batch_users // bs) * bs), len(test_users))
+        eval_users = test_users[:n_eval]
+
+        t_pe_tot = 0.0
+        for start in range(0, n_eval, bs):
+            t_pe_tot += _run_retrieval_only(u_pe, i_pe_t, eval_users[start : start + bs])
+        pe_fixed_ms = t_pe_tot / float(n_eval)
+        pe_dyn_ms = pe_fixed_ms + (adapt_ms / float(bs))
+
+        res_row = {
+            "pephn_fixed_ms": float(pe_fixed_ms),
+            "pephn_dynamic_ms": float(pe_dyn_ms),
+            "n_users": n_eval,
+        }
+        for label, u_mat, i_mat_t, ck in [
+            ("mmr_c100", e_base_u, i_base_t, 100),
+            ("hybrid_c100", u_pe, i_pe_t, 100),
+            ("mmr_c500", e_base_u, i_base_t, 500),
+            ("hybrid_c500", u_pe, i_pe_t, 500),
+        ]:
+            sub_bs = min(bs, 128) if ck == 500 else bs
+            t_tot = 0.0
+            for start in range(0, n_eval, sub_bs):
+                t_tot += _run_mmr_style(u_mat, i_mat_t, eval_users[start : min(start + sub_bs, n_eval)], ck)
+            ms_u = float(t_tot / float(n_eval))
+            res_row[f"{label}_ms"] = ms_u
+            if label.startswith("hybrid"):
+                res_row[f"{label}_dyn_ms"] = float(ms_u + adapt_ms / float(bs))
+
+        if is_tail_mask_t is not None:
+            for label, ck in [("fair_mmr_c100", 100), ("fair_mmr_c500", 500)]:
+                sub_bs = min(bs, 128) if ck == 500 else bs
+                t_tot = 0.0
+                for start in range(0, n_eval, sub_bs):
+                    t_tot += _run_fair_mmr_style(
+                        e_base_u, i_base_t, eval_users[start : min(start + sub_bs, n_eval)], ck
+                    )
+                res_row[f"{label}_ms"] = float(t_tot / float(n_eval))
+        batch_sweep[str(bs)] = res_row
+
+    return {
+        "batch_sizes": list(batch_sizes),
+        "pephn_adapt_gpu_ms": adapt_ms,
+        "per_user_batch1": per_user,
+        "batch_sweep": batch_sweep,
     }

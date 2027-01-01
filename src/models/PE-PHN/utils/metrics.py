@@ -156,19 +156,41 @@ def get_topk_items(
     return topk_out, diag
 
 
+def build_head_tail_mask(loader, head_top_pct: float = 20.0) -> Tuple[np.ndarray, Dict[str, float]]:
+    """Build boolean is_head mask strictly from training interaction degrees (80/20 rule)."""
+    deg = loader.items_D.astype(np.float64)
+    thresh = float(np.percentile(deg, 100.0 - head_top_pct))
+    is_head = deg >= thresh
+    stats = {
+        "head_top_pct": float(head_top_pct),
+        "degree_threshold": thresh,
+        "head_item_count": int(is_head.sum()),
+        "tail_item_count": int((~is_head).sum()),
+        "head_catalog_pct": round(100.0 * float(is_head.mean()), 2),
+        "tail_catalog_pct": round(100.0 * float((~is_head).mean()), 2),
+        "head_train_interaction_pct": round(100.0 * float(deg[is_head].sum() / deg.sum()), 2),
+    }
+    return is_head, stats
+
+
 def compute_metrics_from_topk(
     topk_items: np.ndarray,
     eval_ctx: EvalContext,
     e_base_items_norm: torch.Tensor,
     device: torch.device,
+    is_head_mask: Optional[np.ndarray] = None,
 ) -> Dict[str, float]:
-    """Compute exact Recall@K, Precision@K, NDCG@K, F1@K, ILD@K (frozen E_base), Coverage@K."""
+    """Compute exact Recall@K, Precision@K, NDCG@K, F1@K, ILD@K (frozen E_base), Coverage@K.
+
+    If `is_head_mask` is provided, also computes 80/20 producer fairness metrics:
+      - tail_share     : fraction of Top-K slots allocated to the 80% Tail group
+      - one_minus_gini : 1 - Gini coefficient of exposure counts across the entire item catalog
+    """
     k = eval_ctx.k
     n_users = len(eval_ctx.test_users)
     gt_sets = eval_ctx.gt_sets
     discounts = eval_ctx.discounts
 
-    # Fast exact hit-count & DCG loop using precomputed sets/discounts
     recall_sum = 0.0
     hits_total = 0.0
     dcg_arr = np.empty(n_users, dtype=np.float64)
@@ -206,7 +228,7 @@ def compute_metrics_from_topk(
     ild = ild_sum / float(n_users)
     coverage = float(np.unique(topk_items[:, :k]).size) / float(eval_ctx.m_items)
 
-    return {
+    res = {
         "recall": recall,
         "precision": precision,
         "ndcg": ndcg,
@@ -214,6 +236,20 @@ def compute_metrics_from_topk(
         "ild": float(ild),
         "coverage": coverage,
     }
+    if is_head_mask is not None:
+        tail_share = float((~is_head_mask[topk_items[:, :k]]).mean())
+        counts = np.bincount(topk_items[:, :k].ravel(), minlength=eval_ctx.m_items).astype(np.float64)
+        total_c = counts.sum()
+        if total_c > 0.0:
+            s_counts = np.sort(counts)
+            n = float(s_counts.size)
+            idx_arr = np.arange(1, s_counts.size + 1, dtype=np.float64)
+            gini = float((2.0 * np.sum(idx_arr * s_counts) / (n * total_c)) - (n + 1.0) / n)
+        else:
+            gini = 1.0
+        res["tail_share"] = tail_share
+        res["one_minus_gini"] = float(1.0 - gini)
+    return res
 
 
 def evaluate_embeddings(
@@ -225,6 +261,7 @@ def evaluate_embeddings(
     user_batch_size: int = 500,
     use_sigmoid: bool = False,
     item_perm: Optional[torch.Tensor] = None,
+    is_head_mask: Optional[np.ndarray] = None,
 ) -> Dict[str, float]:
     """Retrieve Top-K and compute full metric dict + tie/saturation diagnostics."""
     topk_items, diag = get_topk_items(
@@ -237,7 +274,9 @@ def evaluate_embeddings(
         use_sigmoid=use_sigmoid,
         item_perm=item_perm,
     )
-    metrics = compute_metrics_from_topk(topk_items, eval_ctx, e_base_items_norm, device=u_emb.device)
+    metrics = compute_metrics_from_topk(
+        topk_items, eval_ctx, e_base_items_norm, device=u_emb.device, is_head_mask=is_head_mask
+    )
     metrics.update(diag)
     return metrics
 
@@ -251,6 +290,7 @@ def run_shuffle_invariance_test(
     ref_metrics: Dict[str, float],
     seed: int = 12345,
     tol: float = 1e-6,
+    is_head_mask: Optional[np.ndarray] = None,
 ) -> float:
     """Permute item columns randomly and assert Top-K ranking metrics stay invariant."""
     gen = torch.Generator(device=u_emb.device).manual_seed(seed)
@@ -263,8 +303,11 @@ def run_shuffle_invariance_test(
         e_base_items_norm,
         use_sigmoid=False,
         item_perm=item_perm,
+        is_head_mask=is_head_mask,
     )
     keys = ["recall", "precision", "ndcg", "f1", "ild", "coverage"]
+    if is_head_mask is not None:
+        keys.extend(["tail_share", "one_minus_gini"])
     max_diff = max(abs(ref_metrics[k] - shuf_metrics[k]) for k in keys)
     if max_diff >= tol:
         raise AssertionError(f"Shuffle invariance test FAILED: max_diff={max_diff:.3e} >= {tol:.3e}")
@@ -288,4 +331,38 @@ def compute_hypervolume_2d(
             hv += (r - ref[0]) * (d - prev_d)
             prev_d = d
             n_nondom += 1
+    return float(hv), n_nondom
+
+
+def compute_hypervolume_3d(
+    points: List[Tuple[float, float, float]],
+    ref: Tuple[float, float, float],
+) -> Tuple[float, int]:
+    """Exact 3D Hypervolume maximizing (x, y, z) above ref via exact 2D slice sweep along z."""
+    valid = [(x, y, z) for (x, y, z) in points if x > ref[0] and y > ref[1] and z > ref[2]]
+    if not valid:
+        return 0.0, 0
+    # Count non-dominated points in 3D
+    n_nondom = 0
+    for i, (xi, yi, zi) in enumerate(valid):
+        dominated = False
+        for j, (xj, yj, zj) in enumerate(valid):
+            if i != j and xj >= xi and yj >= yi and zj >= zi and (xj > xi or yj > yi or zj > zi):
+                dominated = True
+                break
+        if not dominated:
+            n_nondom += 1
+
+    # Exact slice integration over unique z breakpoints
+    z_levels = sorted({ref[2]} | {p[2] for p in valid})
+    hv = 0.0
+    for idx in range(len(z_levels) - 1):
+        z_lo = z_levels[idx]
+        z_hi = z_levels[idx + 1]
+        dz = z_hi - z_lo
+        if dz <= 0.0:
+            continue
+        active_2d = [(x, y) for (x, y, z) in valid if z >= z_hi]
+        area_2d, _ = compute_hypervolume_2d(active_2d, (ref[0], ref[1]))
+        hv += area_2d * dz
     return float(hv), n_nondom
